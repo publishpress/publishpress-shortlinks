@@ -1289,6 +1289,43 @@ th#tinypress-link {
     color: #d63638;
 }
 
+/* Pro license tab: one full-width card (not the 28% / 72% settings grid). */
+.tinypress-settings-layout .wpdk_settings-section .wpdk_settings-field.publishpress-license-settings-field,
+.tinypress-settings-layout .wpdk_settings-section .wpdk_settings-field:has(.publishpress-license-screen),
+.tinypress-settings-layout.tinypress-design-refresh .wpdk_settings-section .wpdk_settings-field.publishpress-license-settings-field,
+.tinypress-settings-layout.tinypress-design-refresh .wpdk_settings-section .wpdk_settings-field:has(.publishpress-license-screen),
+body.tinypress_link_page_settings .tinypress-settings-layout.tinypress-design-refresh .wpdk_settings-section .wpdk_settings-field.publishpress-license-settings-field,
+body.tinypress_link_page_settings .tinypress-settings-layout.tinypress-design-refresh .wpdk_settings-section .wpdk_settings-field:has(.publishpress-license-screen) {
+    display: block !important;
+    grid-template-columns: none !important;
+    min-height: 0 !important;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.tinypress-settings-layout .wpdk_settings-section .wpdk_settings-field.publishpress-license-settings-field .wpdk_settings-title,
+.tinypress-settings-layout .wpdk_settings-section .wpdk_settings-field:has(.publishpress-license-screen) .wpdk_settings-title,
+.tinypress-settings-layout.tinypress-design-refresh .wpdk_settings-section .wpdk_settings-field.publishpress-license-settings-field .wpdk_settings-title,
+.tinypress-settings-layout.tinypress-design-refresh .wpdk_settings-section .wpdk_settings-field:has(.publishpress-license-screen) .wpdk_settings-title {
+    display: none !important;
+}
+
+.tinypress-settings-layout .wpdk_settings-section .wpdk_settings-field.publishpress-license-settings-field .wpdk_settings-fieldset,
+.tinypress-settings-layout .wpdk_settings-section .wpdk_settings-field:has(.publishpress-license-screen) .wpdk_settings-fieldset,
+.tinypress-settings-layout .wpdk_settings-section .wpdk_settings-field.publishpress-license-settings-field .publishpress-license-screen,
+.tinypress-settings-layout .wpdk_settings-section .wpdk_settings-field:has(.publishpress-license-screen) .publishpress-license-screen,
+.tinypress-settings-layout.tinypress-design-refresh .wpdk_settings-section .wpdk_settings-field.publishpress-license-settings-field .publishpress-license-screen,
+.tinypress-settings-layout.tinypress-design-refresh .wpdk_settings-section .wpdk_settings-field:has(.publishpress-license-screen) .publishpress-license-screen {
+    float: none !important;
+    width: 100% !important;
+    max-width: none !important;
+}
+
+.tinypress-settings-layout.tinypress-design-refresh .wpdk_settings-section .wpdk_settings-field.publishpress-license-settings-field input[type="text"],
+.tinypress-settings-layout.tinypress-design-refresh .wpdk_settings-section .wpdk_settings-field:has(.publishpress-license-screen) input[type="text"] {
+    max-width: min(40em, 100%) !important;
+}
+
 .tinypress-settings-sidebar {
     width: 27%;
     flex-shrink: 0;
