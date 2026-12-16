@@ -13,7 +13,8 @@ if (! class_exists('TINYPRESS_AutoLink')) {
      */
     class TINYPRESS_AutoLink
     {
-        private const CACHE_KEY = 'tinypress_autolink_rules';
+        // Do not reuse rules cached before global nofollow inheritance was corrected.
+        private const CACHE_KEY = 'tinypress_autolink_rules_v2';
 
         private const CACHE_EXPIRATION = HOUR_IN_SECONDS;
 
@@ -174,6 +175,8 @@ if (! class_exists('TINYPRESS_AutoLink')) {
                 'autolink_alt_text',
                 'autolink_alt_text_custom',
                 'link_status',
+                'redirection_no_follow',
+                'redirection_no_follow_use_global',
                 'target_url',
                 'autolink_min_usage',
                 'autolink_min_usage_use_global',
@@ -220,7 +223,10 @@ if (! class_exists('TINYPRESS_AutoLink')) {
             sort($old_enabled_post_types);
             sort($new_enabled_post_types);
 
-            if ($old_enabled !== $new_enabled || $old_post_types !== $new_post_types || $old_enabled_post_types !== $new_enabled_post_types) {
+            $old_no_follow = (bool) ($old_settings['tinypress_global_no_follow'] ?? true);
+            $new_no_follow = (bool) ($new_settings['tinypress_global_no_follow'] ?? true);
+
+            if ($old_enabled !== $new_enabled || $old_post_types !== $new_post_types || $old_enabled_post_types !== $new_enabled_post_types || $old_no_follow !== $new_no_follow) {
                 $this->invalidate_cache();
             }
         }
@@ -410,7 +416,7 @@ if (! class_exists('TINYPRESS_AutoLink')) {
                     continue;
                 }
 
-                $nofollow = TINYPRESS_Meta_boxes::get_toggle_value($link_id, 'redirection_no_follow', 'redirection_no_follow_use_global', $settings['redirection_no_follow'] ?? Utils::get_option('redirection_no_follow', true));
+                $nofollow = TINYPRESS_Meta_boxes::get_toggle_value($link_id, 'redirection_no_follow', 'redirection_no_follow_use_global', $settings['tinypress_global_no_follow'] ?? Utils::get_option('tinypress_global_no_follow', true));
                 $sponsored = TINYPRESS_Meta_boxes::get_toggle_value($link_id, 'redirection_sponsored', 'redirection_sponsored_use_global', $settings['redirection_sponsored'] ?? Utils::get_option('redirection_sponsored', false));
 
                 $rel = array();

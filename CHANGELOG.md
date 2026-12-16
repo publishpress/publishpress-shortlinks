@@ -1,5 +1,13 @@
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [1.11.1] - 14 December, 2026
+
+* Improved: Improve the Link Health Digest, #450
+* Update: Accessibility fixes for VPAT 2.5, #439
+* Update: use the shared Hub license screen, #454
+* Fixed: Nofollow feature is wrong, #443
+* Fixed: Fix MCP field schemas when native modules load later, #446⁠
+
 ## [1.11.0] - 11 November, 2026
 
 * Added: Private MCP actions for native Shortlinks settings, links and supported workflows, 436
