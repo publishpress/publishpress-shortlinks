@@ -3,7 +3,7 @@ Contributors: stevejburge, publishpress, deji98
 Tags: link shortener, shortlinks, redirects, link tracking, custom URLs
 Requires at least: 6.7
 Tested up to: 7.2
-Stable tag: 1.11.0
+Stable tag: 1.11.1
 Requires PHP: 8.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -211,7 +211,15 @@ It's similar to affiliate link plugins such as PrettyLinks and Thirsty Affiliate
 
 == Changelog == 
 
-## [1.11.0] - 11 November, 2026
+= [1.11.1] - 14 December, 2026 =
+
+* Improved: Improve the Link Health Digest, #450
+* Update: Accessibility fixes for VPAT 2.5, #439
+* Update: use the shared Hub license screen, #454
+* Fixed: Nofollow feature is wrong, #443
+* Fixed: Fix MCP field schemas when native modules load later, #446⁠
+
+= [1.11.0] - 11 November, 2026 =
 
 * Added: Private MCP actions for native Shortlinks settings, links and supported workflows, 436
 * Added: Add quick edit feature, #420
@@ -222,13 +230,13 @@ It's similar to affiliate link plugins such as PrettyLinks and Thirsty Affiliate
 * Fixed: Menu visbility issues remain when editing shortlinks, #425
 * Removed: Remove Shortlinks label and notes suggestions, #426
 
-## [1.10.1] - 16 September, 2026
+= [1.10.1] - 16 September, 2026 =
 
 * Fixed: Preserve legacy shortlink URLs and normalize source prefixes during migration, #407
 * Update: Add Copy Action to the Shortlinks List, #411
 * Update: Add Per-User Favorites for Shortlinks, #412
 
-## [1.10.0] - 08 September, 2026
+= [1.10.0] - 08 September, 2026 =
 
 * Update: Move Activation and Expiration to a separate tab, #377
 * Update: Referrer Domains field, #379
