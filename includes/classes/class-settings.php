@@ -38,6 +38,8 @@ if (! class_exists('TINYPRESS_Settings')) {
             add_action('pb_settings_options_before', array( $this, 'add_settings_wrapper_start' ));
             add_action('pb_settings_options_after', array( $this, 'add_settings_wrapper_end' ));
             add_action('admin_notices', array( $this, 'shortlinks_elementor_prefix_notice' ));
+            add_action('admin_notices', array( $this, 'non_public_statuses_exposure_notice' ));
+            add_action('admin_init', array( $this, 'handle_non_public_statuses_notice_dismiss' ));
             add_action('admin_menu', array( $this, 'move_utility_submenus_to_bottom' ), 9999);
             add_action('admin_enqueue_scripts', array( $this, 'enqueue_accessibility_assets' ));
         }
@@ -822,6 +824,148 @@ if (! class_exists('TINYPRESS_Settings')) {
                 </p>
             </div>
             <?php
+        }
+
+        /**
+         * User-meta key that records dismissal of the non-public exposure notice.
+         *
+         * @return string
+         */
+        private function get_exposure_notice_meta_key()
+        {
+            return 'tinypress_non_public_exposure_notice_dismissed';
+        }
+
+        /**
+         * Built-in non-public statuses that are currently in the shortlink
+         * allowlist, i.e. the statuses whose content is served to anonymous
+         * visitors who have the shortlink URL.
+         *
+         * Reads the saved option the same way the redirect handler does, so the
+         * notice reflects the behaviour that is actually in effect.
+         *
+         * @return string[]
+         */
+        private function get_non_public_exposed_statuses()
+        {
+            $settings = get_option('tinypress_settings', array());
+            $allowed  = ( is_array($settings) && array_key_exists('tinypress_allowed_post_statuses', $settings) )
+                ? $settings['tinypress_allowed_post_statuses']
+                : Utils::get_option('tinypress_allowed_post_statuses', array());
+
+            if (! is_array($allowed)) {
+                return array();
+            }
+
+            return array_values(
+                array_intersect(
+                    array_map('strval', $allowed),
+                    array( 'draft', 'pending', 'private', 'future' )
+                )
+            );
+        }
+
+        /**
+         * Warn administrators when the saved post-status allowlist still lets
+         * anonymous visitors reach non-public content through a shortlink.
+         *
+         * New installs default to published-only, but installs that predate that
+         * change keep their saved allowlist, so this surfaces the exposure once
+         * so an administrator can review the setting. Dismissal is per user.
+         *
+         * @return void
+         */
+        public function non_public_statuses_exposure_notice()
+        {
+            if (! current_user_can('manage_options')) {
+                return;
+            }
+
+            $screen = get_current_screen();
+            $is_shortlinks_screen = $screen && (
+                'tinypress_link' === $screen->post_type
+                || 'tinypress_link_page_settings' === $screen->id
+            );
+            if (! $is_shortlinks_screen) {
+                return;
+            }
+
+            $exposed = $this->get_non_public_exposed_statuses();
+            if (empty($exposed)) {
+                return;
+            }
+
+            if (get_user_meta(get_current_user_id(), $this->get_exposure_notice_meta_key(), true)) {
+                return;
+            }
+
+            $status_list = implode(
+                ', ',
+                array_map(
+                    static function ($status) {
+                        return '<code>' . esc_html($status) . '</code>';
+                    },
+                    $exposed
+                )
+            );
+
+            $message = sprintf(
+                /* translators: %s: comma-separated list of post statuses. */
+                esc_html__('Shortlinks pointing to non-public content (%s) are currently served to anyone who has the shortlink URL, without logging in.', 'tinypress'),
+                '%STATUS_LIST%'
+            );
+            $message = str_replace('%STATUS_LIST%', $status_list, $message);
+
+            $settings_url = admin_url('edit.php?post_type=tinypress_link&page=tinypress-settings');
+            $review_link  = sprintf(
+                wp_kses(
+                    /* translators: %s: Shortlinks settings page URL. */
+                    __('If that is not intended, review the allowed statuses in <a href="%s">Shortlinks settings</a>.', 'tinypress'),
+                    array( 'a' => array( 'href' => array() ) )
+                ),
+                esc_url($settings_url)
+            );
+
+            $dismiss_url = wp_nonce_url(
+                add_query_arg('tinypress_exposure_notice_action', 'dismiss'),
+                'tinypress_exposure_notice_action'
+            );
+
+            printf(
+                '<div class="notice notice-warning"><p><strong>%1$s</strong> %2$s</p><p>%3$s</p><p><a href="%4$s">%5$s</a></p></div>',
+                esc_html__('PublishPress Shortlinks security notice:', 'tinypress'),
+                $message,     // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Translation is escaped; status list is individually esc_html'd.
+                $review_link, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses'd translation with an esc_url href.
+                esc_url($dismiss_url),
+                esc_html__('Dismiss this notice', 'tinypress')
+            );
+        }
+
+        /**
+         * Persist dismissal of the non-public exposure notice for the current user.
+         *
+         * @return void
+         */
+        public function handle_non_public_statuses_notice_dismiss()
+        {
+            if (! current_user_can('manage_options')) {
+                return;
+            }
+
+            if (empty($_GET['tinypress_exposure_notice_action'])
+                || 'dismiss' !== sanitize_key(wp_unslash($_GET['tinypress_exposure_notice_action']))) {
+                return;
+            }
+
+            if (empty($_GET['_wpnonce'])
+                || ! wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['_wpnonce'])), 'tinypress_exposure_notice_action')) {
+                return;
+            }
+
+            update_user_meta(get_current_user_id(), $this->get_exposure_notice_meta_key(), 1);
+
+            wp_safe_redirect(remove_query_arg(array( 'tinypress_exposure_notice_action', '_wpnonce' )));
+            exit;
         }
 
         /**
