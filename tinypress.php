@@ -339,7 +339,13 @@ if (! defined('TINYPRESS_LOADED')) {
                 }
 
                 if (! isset($settings['tinypress_allowed_post_statuses'])) {
-                    $settings['tinypress_allowed_post_statuses'] = array( 'publish', 'draft', 'pending', 'private', 'future' );
+                    // Secure default: anonymous visitors following a shortlink may only
+                    // reach published content. 'draft-revision' is seeded so the
+                    // PublishPress Revisions visitor-preview feature keeps working by
+                    // default (that path is additionally gated by a signed token and an
+                    // owning shortlink). Exposing regular draft/pending/private/future
+                    // posts to anonymous visitors is now opt-in via the settings screen.
+                    $settings['tinypress_allowed_post_statuses'] = array( 'publish', 'draft-revision' );
 
                     if (defined('PUBLISHPRESS_STATUSES_VERSION') && class_exists('PublishPress_Statuses')) {
                         $pp_statuses = PublishPress_Statuses::instance();
